@@ -4,10 +4,10 @@ Backend independiente para una aplicación de gestión empresarial. El primer in
 
 ## Instalación en PowerShell
 
-Desde la raíz del repositorio `gestion-empresarial`, entra en `backend`. Usa Python 3.13 (validado con 3.13.17) y ejecuta desde esa carpeta los comandos de instalación, arranque y pruebas.
+Desde la raíz del monorepo `portfolio`, entra en `projects/gestion-empresarial/backend`. Usa Python 3.13 (validado con 3.13.17) y ejecuta desde esa carpeta los comandos de instalación, arranque y pruebas. El entorno virtual y las dependencias de este backend se gestionan en su propia carpeta.
 
 ```powershell
-Set-Location .\backend
+Set-Location .\projects\gestion-empresarial\backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
