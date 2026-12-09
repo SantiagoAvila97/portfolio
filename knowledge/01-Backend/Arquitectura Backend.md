@@ -20,7 +20,7 @@ El middleware envuelve la atención de la petición y puede aplicar políticas t
 
 ## Implementado en Portfolio
 
-La aplicación registra un router de API y delega la ruta de salud a un módulo dedicado. `get_health` devuelve un resultado fijo, por lo que este caso puede vivir en la capa HTTP. La comprobación de base de datos se ejecuta por separado. La separación en service y repository tiene sentido cuando aparezcan casos de uso y acceso a datos que encapsular.
+La aplicación registra un router de API y delega la ruta de salud a un módulo dedicado. `get_health` devuelve un resultado fijo y vive en la capa HTTP. La comprobación básica de conexión se ejecuta aparte. Para el catálogo, la ruta llama a `list_cargos` en el repositorio. El caso de lectura actual no requiere un service porque no coordina reglas de negocio.
 
 [Composición del router](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/router.py) · [Endpoint de salud](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/health.py)
 

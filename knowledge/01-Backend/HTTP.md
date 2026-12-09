@@ -16,8 +16,17 @@ Una petición combina método, URL, headers y, cuando aplica, body. La respuesta
 | 404 | No encuentra un recurso o ruta que pueda devolver. |
 | 409 | Hay un conflicto con el estado actual del recurso. |
 | 500 | Un fallo inesperado del servidor impidió completar la petición. |
+| 503 | El servicio no puede atender la petición en ese momento. En el catálogo, se usa cuando la dependencia de datos no está disponible. |
 
 **Ejemplo real.** `GET /api/health` responde `200 OK` con `{"status":"ok"}`. En Angular, `HttpClient.get(..., { observe: 'response' })` permite inspeccionar estado, headers y body. El significado de salud se verifica por separado en la nota de Testing.
+
+## Incidente del catálogo
+
+`GET /api/cargos` devolvió `503` con `{"detail":"La base de datos no está disponible."}`. Ese cuerpo es deliberadamente genérico. El código lo usa tanto si falta la fábrica de sesiones como si la consulta lanza `DBAPIError` o el pool agota su espera. El mensaje por sí solo no identifica cuál de esas situaciones ocurrió.
+
+En el diagnóstico, `SELECT 1` devolvió `1` y `to_regclass('gestion_empresarial.cargos')` confirmó que la tabla no existía. Tras aplicar la migración, el endpoint devolvió `200` con cinco registros y salud siguió devolviendo `200`. Esas comprobaciones separaron la conectividad de la disponibilidad de la tabla.
+
+[Manejo del 503 en la ruta](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/cargos.py) · [Respuesta cuando falta la fábrica](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/dependencies.py)
 
 [Contrato del endpoint de salud](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/health.py)
 

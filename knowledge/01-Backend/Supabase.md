@@ -13,4 +13,14 @@ Para esta práctica, Supabase aporta PostgreSQL administrado. El backend se cone
 
 **Error real.** La URL tenía host, usuario, puerto y SSL correctos, pero todavía incluía el marcador de contraseña. Para completar la configuración, se sustituye el marcador solo en el archivo local y se codifican los caracteres reservados de la contraseña, por ejemplo `@` como `%40`. La comprobación se ejecuta con el comando de la nota Testing desde el backend.
 
+## Esquema PostgreSQL y RLS
+
+Un esquema PostgreSQL es un espacio de nombres. El catálogo vive en `gestion_empresarial.cargos`, separado de `public`. El Schema de Pydantic describe el JSON de la API.
+
+Hay tres controles distintos: qué esquemas expone la Data API, los permisos de esquema y tabla que tiene cada rol, y las políticas de **Row Level Security (RLS)** que limitan qué filas puede consultar un rol sujeto a ellas. El diseño mantiene `gestion_empresarial` fuera de los esquemas expuestos y el backend usa su conexión PostgreSQL.
+
+La migración habilita RLS sin políticas y revoca permisos a `PUBLIC`, `anon`, `authenticated` y `service_role` en el esquema, la tabla y su secuencia. Se verificaron RLS y los permisos efectivos de esos tres roles. La lectura del backend funciona con su rol propietario. La lista del panel **Exposed schemas** quedó sin verificar.
+
+[Migración del catálogo](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/sql/001_create_cargos.sql) · [Seguridad de la Data API de Supabase](https://supabase.com/docs/guides/api/securing-your-api)
+
 [Instrucciones del backend](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/README.md) · [Modalidades de conexión de Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres)

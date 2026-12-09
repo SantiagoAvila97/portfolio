@@ -1,6 +1,6 @@
 # Testing
 
-`pytest` ejecuta tres pruebas existentes. `TestClient(app)` llama a la aplicación dentro del proceso de prueba, sin levantar Uvicorn en un puerto.
+`TestClient(app)` llama a la aplicación dentro del proceso de prueba, sin levantar Uvicorn en un puerto. Estas son las tres pruebas iniciales de pytest:
 
 | Prueba | Evidencia |
 | --- | --- |
@@ -20,8 +20,14 @@ flowchart LR
     Q --> D["Resultado 1 si PostgreSQL ejecuta la consulta"]
 ```
 
-En Portfolio los dos recorridos son independientes. Si se pierde la conexión a PostgreSQL, el endpoint de salud puede seguir devolviendo `200`. Un `SELECT 1` exitoso confirma que una conexión pudo ejecutar una consulta y devolver un resultado en ese momento. Para validar tablas, permisos de escritura o reglas de negocio hacen falta pruebas específicas.
+En Portfolio los dos recorridos son independientes. Si se pierde la conexión a PostgreSQL, el endpoint de salud puede seguir devolviendo `200`. Un `SELECT 1` exitoso confirma que una conexión pudo ejecutar una consulta y devolver un resultado en ese momento. Para validar una tabla y el acceso del backend hace falta probar también el catálogo con PostgreSQL real.
 
 Para comprobar PostgreSQL, ejecuta `python -m gestion_empresarial_api.database` desde el backend con `.venv` activo y la configuración descrita en [[Supabase]].
+
+## Pruebas del catálogo
+
+El repositorio incluye pruebas del contrato JSON y OpenAPI, del catálogo vacío, del manejo de `503` y del cierre de la sesión. Las pruebas HTTP del catálogo sustituyen la sesión o la configuración y no necesitan Supabase. Existe además una comprobación del DDL que SQLAlchemy genera para el modelo PostgreSQL.
+
+[Pruebas del catálogo](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/tests/test_cargos.py)
 
 [Pruebas existentes](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/tests/test_health.py) · [Comprobación de PostgreSQL](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/database.py)

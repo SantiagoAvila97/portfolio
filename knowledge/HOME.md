@@ -13,4 +13,4 @@ Notas de mi formación en Frontend Architecture & Applied AI Engineering. Con tr
 
 Las carpetas de Frontend Architecture, Applied AI, RAG, Agentic AI y Production AI quedan reservadas. Cada fase tendrá su propio mapa de contenido cuando empiece su estudio.
 
-[Repositorio Portfolio](https://github.com/SantiagoAvila97/portfolio) · [Versión de referencia del backend](https://github.com/SantiagoAvila97/portfolio/tree/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend)
+[Repositorio Portfolio](https://github.com/SantiagoAvila97/portfolio) · [Versión de referencia del backend](https://github.com/SantiagoAvila97/portfolio/tree/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend)
