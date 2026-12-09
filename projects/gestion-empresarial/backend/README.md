@@ -1,6 +1,6 @@
 # Gestión Empresarial API
 
-Backend independiente para una aplicación de gestión empresarial. Expone un endpoint de salud, documentación interactiva y una comprobación de conexión a PostgreSQL.
+Backend independiente para una aplicación de gestión empresarial. Expone un endpoint de salud, un catálogo de cargos de solo lectura, documentación interactiva y una comprobación de conexión a PostgreSQL.
 
 ## Instalación en PowerShell
 
@@ -33,6 +33,14 @@ python -m gestion_empresarial_api.database
 
 El comando abre una conexión, ejecuta `SELECT 1` y finaliza con código `0` si obtiene `1`. Si falta la configuración o la conexión falla, devuelve código `1` y muestra un mensaje sin imprimir la URL. Puedes ejecutarlo con el servidor detenido.
 
+## Preparar el catálogo de cargos
+
+1. En **Data API → Exposed schemas**, verifica que `gestion_empresarial` quede fuera de la lista. Conserva la configuración de los demás esquemas.
+2. Con autorización para modificar la base de datos, ejecuta una vez [`sql/001_create_cargos.sql`](sql/001_create_cargos.sql) completo desde el SQL Editor o con un cliente PostgreSQL. Usa el mismo rol propietario para ejecutar la migración y para la conexión del backend en este incremento.
+3. Verifica que `SELECT count(*) FROM gestion_empresarial.cargos;` devuelva `5` y que la tabla tenga RLS habilitado y ninguna política. Los roles `anon`, `authenticated` y `service_role` deben carecer de `USAGE` en el esquema y `SELECT` en la tabla. Con un contexto de prueba de la Data API, la lectura directa de `cargos` debe rechazarse y no devolver filas.
+
+El script crea el esquema y la tabla, restringe el acceso y carga los datos ficticios en una transacción. Si los objetos ya existen, PostgreSQL rechaza la migración. La aplicación no ejecuta el script al arrancar.
+
 ## Ejecutar y verificar
 
 ```powershell
@@ -43,11 +51,14 @@ En otra terminal de PowerShell puedes consultar el endpoint:
 
 ```powershell
 curl.exe -i http://127.0.0.1:8000/api/health
+curl.exe -i http://127.0.0.1:8000/api/cargos
 ```
 
 `GET /api/health` devuelve HTTP 200 y `{"status": "ok"}` cuando la aplicación responde. La ruta funciona sin `DATABASE_URL` y no consulta PostgreSQL.
 
-En [Swagger UI](http://127.0.0.1:8000/docs), abre `GET /api/health` y selecciona **Try it out** y **Execute**. La interfaz se genera a partir del [esquema OpenAPI](http://127.0.0.1:8000/openapi.json).
+`GET /api/cargos` devuelve HTTP 200 con los cargos activos e inactivos ordenados por ID ascendente. Cada registro incluye `id`, `nombre`, `descripcion` (puede ser `null`), `activo` y `creado_en` con zona horaria. Un catálogo vacío devuelve `[]`. Si falta una configuración válida o PostgreSQL no puede ejecutar la consulta, la ruta devuelve HTTP 503.
+
+En [Swagger UI](http://127.0.0.1:8000/docs), abre cualquiera de las rutas y selecciona **Try it out** y **Execute**. La interfaz se genera a partir del [esquema OpenAPI](http://127.0.0.1:8000/openapi.json).
 
 ## Pruebas
 
@@ -55,13 +66,14 @@ En [Swagger UI](http://127.0.0.1:8000/docs), abre `GET /api/health` y selecciona
 python -m pytest
 ```
 
-Las pruebas verifican la respuesta de salud, la página de Swagger y el contrato publicado en OpenAPI. Se pueden ejecutar con el servidor detenido.
+Las pruebas verifican salud, Swagger, el contrato OpenAPI y el catálogo con sesiones sustituidas. Se pueden ejecutar con el servidor detenido y sin credenciales de Supabase.
 
 ## Organización
 
-- `src/gestion_empresarial_api/main.py` crea la aplicación FastAPI.
+- `src/gestion_empresarial_api/main.py` crea FastAPI y gestiona el motor y la fábrica de sesiones durante el ciclo de vida de la aplicación.
 - `src/gestion_empresarial_api/api/router.py` agrupa las rutas bajo `/api`.
-- `src/gestion_empresarial_api/api/routes/health.py` define el endpoint y su respuesta.
+- `api/routes/` publica las rutas HTTP y `api/dependencies.py` abre y cierra la sesión de cada petición al catálogo.
+- `models/`, `schemas/` y `repositories/` contienen el modelo de Cargo, su contrato de respuesta y la consulta.
 - `src/gestion_empresarial_api/database.py` configura el motor de SQLAlchemy y ejecuta la comprobación de PostgreSQL.
 - `tests/` verifica el comportamiento HTTP de la API.
 

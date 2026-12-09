@@ -7,6 +7,11 @@ from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
 
+def load_database_url() -> str:
+    load_dotenv(dotenv_path=Path.cwd() / ".env")
+    return os.getenv("DATABASE_URL", "").strip()
+
+
 def create_database_engine(database_url: str) -> Engine:
     return create_engine(
         database_url,
@@ -21,8 +26,7 @@ def check_database_connection(engine: Engine) -> bool:
 
 
 def main() -> int:
-    load_dotenv(dotenv_path=Path.cwd() / ".env")
-    database_url = os.getenv("DATABASE_URL", "").strip()
+    database_url = load_database_url()
     if not database_url:
         print(
             "Configura DATABASE_URL en el entorno o en el archivo .env local.",
