@@ -3,16 +3,16 @@ import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import Engine, create_engine, text
+from sqlalchemy import URL, Engine, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
 
-def load_database_url() -> str:
+def load_database_url(variable_name: str = "DATABASE_URL") -> str:
     load_dotenv(dotenv_path=Path.cwd() / ".env")
-    return os.getenv("DATABASE_URL", "").strip()
+    return os.getenv(variable_name, "").strip()
 
 
-def create_database_engine(database_url: str) -> Engine:
+def create_database_engine(database_url: str | URL) -> Engine:
     return create_engine(
         database_url,
         pool_pre_ping=True,

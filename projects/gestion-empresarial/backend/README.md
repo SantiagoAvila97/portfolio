@@ -58,7 +58,26 @@ curl.exe -i http://127.0.0.1:8000/api/cargos
 
 `GET /api/cargos` devuelve HTTP 200 con los cargos activos e inactivos ordenados por ID ascendente. Cada registro incluye `id`, `nombre`, `descripcion` (puede ser `null`), `activo` y `creado_en` con zona horaria. Un catálogo vacío devuelve `[]`. Si falta una configuración válida o PostgreSQL no puede ejecutar la consulta, la ruta devuelve HTTP 503.
 
+`GET /api/cargos/{id}` devuelve el cargo con esos mismos campos, incluso si está inactivo. Responde HTTP 404 para un ID que no existe y HTTP 422 para un ID que no sea un entero positivo de hasta `9223372036854775807`.
+
 En [Swagger UI](http://127.0.0.1:8000/docs), abre cualquiera de las rutas y selecciona **Try it out** y **Execute**. La interfaz se genera a partir del [esquema OpenAPI](http://127.0.0.1:8000/openapi.json).
+
+## Escribir cargos en desarrollo local
+
+El arranque estándar sirve las rutas de lectura. Usa el siguiente perfil para probar `POST` y `PATCH` en una base descartable de PostgreSQL local.
+
+1. Crea una base local, por ejemplo `gestion_empresarial_dev`, y usa su rol propietario para la migración y para la aplicación. Si el servidor local no tiene los roles `anon`, `authenticated` y `service_role`, créalos sin inicio de sesión (`CREATE ROLE anon NOLOGIN;` y lo mismo para cada rol que falte). El SQL reutilizado de Supabase hace referencia a ellos.
+2. Desde la carpeta del backend, ejecuta `psql -h 127.0.0.1 -U postgres -d gestion_empresarial_dev -v ON_ERROR_STOP=1 -f sql/001_create_cargos.sql`, ajustando el usuario si usas otro propietario. Verifica el host y el nombre de la base antes de aplicar el script.
+3. Configura `CARGOS_DEV_DATABASE_URL` en el entorno de esa terminal o en tu `.env` local. El valor de ejemplo es `postgresql+psycopg://postgres:URL_ENCODED_PASSWORD@127.0.0.1:5432/gestion_empresarial_dev`. Sustituye el marcador en tu equipo. Este perfil admite únicamente hosts locales y una URL sin parámetros de consulta. `DATABASE_URL` sigue siendo la configuración del arranque estándar.
+4. Ejecuta `python -m gestion_empresarial_api.dev`. El perfil escucha en `127.0.0.1:8001` y documenta las escrituras en [Swagger UI local](http://127.0.0.1:8001/docs). Úsalo sin proxies ni túneles que expongan ese puerto o que reenvíen la conexión PostgreSQL.
+
+Prueba la creación en Swagger con `POST /api/cargos` y `{"nombre":"Analista de Calidad","descripcion":"Turno diurno"}`. La respuesta `201` incluye el cargo activo y su URL en el encabezado `Location`. Usa el ID devuelto en `PATCH /api/cargos/{id}` y envía:
+
+- `{"descripcion":"Turno nocturno"}` para editar la descripción.
+- `{"descripcion":null}` para limpiarla.
+- `{"activo":false}` para desactivar y después `{"activo":true}` para reactivar.
+
+Un `PATCH` exitoso devuelve `200` y conserva los campos omitidos. La desactivación conserva la fila y el nombre ocupado. Un nombre duplicado devuelve `409`, un cuerpo inválido devuelve `422` y un fallo de acceso a PostgreSQL devuelve `503`. Los nombres se guardan sin espacios exteriores y conservan las mayúsculas que envíes.
 
 ## Pruebas
 
@@ -66,14 +85,15 @@ En [Swagger UI](http://127.0.0.1:8000/docs), abre cualquiera de las rutas y sele
 python -m pytest
 ```
 
-Las pruebas verifican salud, Swagger, el contrato OpenAPI y el catálogo con sesiones sustituidas. Se pueden ejecutar con el servidor detenido y sin credenciales de Supabase.
+Las pruebas verifican salud, Swagger, el contrato OpenAPI y el catálogo con sesiones sustituidas. Cubren lectura por ID, altas, cambios parciales, desactivación, reactivación y rollback ante errores. Se pueden ejecutar con el servidor detenido y sin credenciales de Supabase. Con el PostgreSQL local preparado, envía dos altas simultáneas con el mismo nombre nuevo para verificar la restricción real. Una debe devolver `201` y la otra `409`.
 
 ## Organización
 
 - `src/gestion_empresarial_api/main.py` crea FastAPI y gestiona el motor y la fábrica de sesiones durante el ciclo de vida de la aplicación.
 - `src/gestion_empresarial_api/api/router.py` agrupa las rutas bajo `/api`.
 - `api/routes/` publica las rutas HTTP y `api/dependencies.py` abre y cierra la sesión de cada petición al catálogo.
-- `models/`, `schemas/` y `repositories/` contienen el modelo de Cargo, su contrato de respuesta y la consulta.
+- `models/`, `schemas/` y `repositories/` contienen el modelo de Cargo, los contratos de entrada y salida, y las operaciones de persistencia.
+- `services/` coordina las operaciones del catálogo y sus transacciones. `dev.py` arranca el perfil local de escritura.
 - `src/gestion_empresarial_api/database.py` configura el motor de SQLAlchemy y ejecuta la comprobación de PostgreSQL.
 - `tests/` verifica el comportamiento HTTP de la API.
 
