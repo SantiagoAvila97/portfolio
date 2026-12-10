@@ -8,11 +8,12 @@ from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError, OperationalError, TimeoutError
 from sqlalchemy.orm import Session
 
-from gestion_empresarial_api import dev, main
+from gestion_empresarial_api import main
 from gestion_empresarial_api.api.dependencies import get_session
 from gestion_empresarial_api.models.cargo import Cargo
 
-LOCAL_URL = "postgresql+psycopg://developer@localhost/catalog_dev"
+DEVELOPMENT_DATABASE_URL = "postgresql+psycopg://developer@development.example/catalog"
+LOCAL_CLIENT = {"base_url": "http://127.0.0.1:8000", "client": ("127.0.0.1", 50000)}
 TIMESTAMP = datetime(2026, 12, 9, 15, tzinfo=UTC)
 
 
@@ -38,18 +39,18 @@ def cargo_session(monkeypatch):
 
 
 @pytest.fixture
-def write_client(monkeypatch, cargo_session):
+def write_client(monkeypatch, tmp_path, cargo_session):
     session, transactions = cargo_session
     engine = Mock()
     create_engine = Mock(return_value=engine)
-    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://production@remote.example/db")
-    monkeypatch.setenv("CARGOS_DEV_DATABASE_URL", LOCAL_URL)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DATABASE_URL", DEVELOPMENT_DATABASE_URL)
+    monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "true")
     monkeypatch.setattr(main, "create_database_engine", create_engine)
     monkeypatch.setattr(main, "sessionmaker", Mock(return_value=Mock(return_value=session)))
 
-    with TestClient(dev.create_dev_app(), base_url="http://127.0.0.1") as client:
-        url = create_engine.call_args.args[0]
-        assert url.host == url.query["hostaddr"] == "127.0.0.1"
+    with TestClient(main.create_app(), **LOCAL_CLIENT) as client:
+        create_engine.assert_called_once_with(DEVELOPMENT_DATABASE_URL)
         yield client, session, transactions
 
     engine.connect.assert_not_called()
@@ -57,8 +58,9 @@ def write_client(monkeypatch, cargo_session):
 
 
 @pytest.fixture
-def read_client(cargo_session):
+def read_client(monkeypatch, cargo_session):
     session, transactions = cargo_session
+    monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "false")
     application = main.create_app()
     application.dependency_overrides[get_session] = lambda: session
     return TestClient(application), session, transactions
@@ -222,17 +224,22 @@ def test_commit_failure_does_not_publish_success(write_client):
     assert transactions == ["rollback"]
 
 
-def test_standard_app_has_no_write_routes(read_client):
-    client, session, _ = read_client
+@pytest.mark.parametrize("value", [None, "false", "1", "invalid"])
+def test_writes_are_disabled_unless_explicitly_enabled(monkeypatch, tmp_path, value):
+    monkeypatch.chdir(tmp_path)
+    if value is None:
+        monkeypatch.delenv("CARGOS_DEV_WRITES_ENABLED", raising=False)
+    else:
+        monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", value)
+    client = TestClient(main.create_app(), **LOCAL_CLIENT)
     paths = client.get("/openapi.json").json()["paths"]
     assert set(paths["/api/cargos"]) == {"get"}
     assert set(paths["/api/cargos/{id}"]) == {"get"}
     assert client.post("/api/cargos", json={"nombre": "Analista"}).status_code == 405
     assert client.patch("/api/cargos/1", json={"activo": False}).status_code == 405
-    session.add.assert_not_called()
 
 
-def test_dev_openapi_documents_local_write_contract(write_client):
+def test_single_openapi_documents_read_and_write_contracts(write_client):
     client, _, _ = write_client
     spec = client.get("/openapi.json").json()
     assert set(spec["paths"]["/api/cargos"]) == {"get", "post"}
@@ -241,22 +248,36 @@ def test_dev_openapi_documents_local_write_contract(write_client):
     patch_schema = spec["components"]["schemas"]["CargoUpdate"]
     assert patch_schema["minProperties"] == 1
     assert patch_schema["properties"]["activo"]["type"] == "boolean"
-    assert client.get("/openapi.json", headers={"Host": "remote.example"}).status_code == 400
+    assert client.get("/docs").status_code == 200
 
 
 @pytest.mark.parametrize(
-    "url",
-    ["", "postgresql+psycopg://developer@remote.example/catalog_dev",
-     LOCAL_URL + "?hostaddr=192.0.2.1", "sqlite:///catalog_dev"],
+    ("client_address", "host", "expected_status"),
+    [("192.0.2.10", "127.0.0.1:8000", 403), ("127.0.0.1", "remote.example", 400)],
 )
-def test_dev_rejects_remote_or_unsupported_database_without_fallback(monkeypatch, url):
-    monkeypatch.setenv("DATABASE_URL", LOCAL_URL)
-    monkeypatch.setenv("CARGOS_DEV_DATABASE_URL", url)
-    create_engine = Mock()
-    monkeypatch.setattr(main, "create_database_engine", create_engine)
+def test_writes_enabled_requires_local_client_and_host(
+    monkeypatch, client_address, host, expected_status
+):
+    monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "true")
+    application = main.create_app()
+    session_provider = Mock()
+    application.dependency_overrides[get_session] = session_provider
+    client = TestClient(application, base_url=LOCAL_CLIENT["base_url"], client=(client_address, 50000))
 
-    with pytest.raises(RuntimeError, match="CARGOS_DEV_DATABASE_URL"):
-        with TestClient(dev.create_dev_app(), base_url="http://127.0.0.1"):
-            pass
+    response = client.post("/api/cargos", headers={"Host": host}, json={"nombre": "Analista"})
 
-    create_engine.assert_not_called()
+    assert response.status_code == expected_status
+    session_provider.assert_not_called()
+
+
+def test_dotenv_enables_writes_unless_process_environment_overrides_it(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text("CARGOS_DEV_WRITES_ENABLED=true\n", encoding="utf-8")
+    monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "false")
+    monkeypatch.delenv("CARGOS_DEV_WRITES_ENABLED")
+    enabled = TestClient(main.create_app(), **LOCAL_CLIENT).get("/openapi.json").json()
+    assert "post" in enabled["paths"]["/api/cargos"]
+
+    monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "false")
+    disabled = TestClient(main.create_app(), **LOCAL_CLIENT).get("/openapi.json").json()
+    assert set(disabled["paths"]["/api/cargos"]) == {"get"}

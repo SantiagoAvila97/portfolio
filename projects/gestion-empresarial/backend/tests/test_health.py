@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from gestion_empresarial_api.main import app
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000))
 
 
 def test_health_returns_ok():

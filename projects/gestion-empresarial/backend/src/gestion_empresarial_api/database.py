@@ -1,18 +1,16 @@
-import os
 import sys
-from pathlib import Path
 
-from dotenv import load_dotenv
-from sqlalchemy import URL, Engine, create_engine, text
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 
-
-def load_database_url(variable_name: str = "DATABASE_URL") -> str:
-    load_dotenv(dotenv_path=Path.cwd() / ".env")
-    return os.getenv(variable_name, "").strip()
+from gestion_empresarial_api.settings import read_setting
 
 
-def create_database_engine(database_url: str | URL) -> Engine:
+def load_database_url() -> str:
+    return read_setting("DATABASE_URL")
+
+
+def create_database_engine(database_url: str) -> Engine:
     return create_engine(
         database_url,
         pool_pre_ping=True,

@@ -20,11 +20,12 @@ def catalog_client(monkeypatch):
     engine = Mock()
     factory = Mock(return_value=session)
     create_engine = Mock(return_value=engine)
+    monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "false")
     monkeypatch.setattr(main, "load_database_url", lambda: "url-de-prueba")
     monkeypatch.setattr(main, "create_database_engine", create_engine)
     monkeypatch.setattr(main, "sessionmaker", Mock(return_value=factory))
 
-    with TestClient(main.app) as client:
+    with TestClient(main.create_app()) as client:
         create_engine.assert_called_once_with("url-de-prueba")
         engine.connect.assert_not_called()
         yield client, session
@@ -95,15 +96,17 @@ def test_cargos_unavailable_does_not_leak_database_error(catalog_client):
 
 @pytest.mark.parametrize("database_url", ["", "url-inválida"])
 def test_cargos_unavailable_without_valid_configuration(monkeypatch, database_url):
+    monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "false")
     monkeypatch.setattr(main, "load_database_url", lambda: database_url)
 
-    with TestClient(main.app) as client:
+    with TestClient(main.create_app()) as client:
         assert client.get("/api/health").status_code == 200
         assert client.get("/api/cargos").status_code == 503
 
 
-def test_openapi_documents_read_only_cargos_contract():
-    response = TestClient(main.app).get("/openapi.json")
+def test_openapi_documents_read_only_cargos_contract(monkeypatch):
+    monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "false")
+    response = TestClient(main.create_app()).get("/openapi.json")
 
     assert response.status_code == 200
     openapi = response.json()

@@ -1,24 +1,26 @@
 import logging
-from collections.abc import AsyncIterator, Callable
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-from sqlalchemy import URL
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 
 from gestion_empresarial_api.api.router import api_router
+from gestion_empresarial_api.api.routes.cargos import write_router
 from gestion_empresarial_api.database import create_database_engine, load_database_url
+from gestion_empresarial_api.settings import read_setting
 
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def database_lifespan(
-    application: FastAPI, database_url: str | URL
-) -> AsyncIterator[None]:
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.session_factory = None
     engine = None
+    database_url = load_database_url()
     if database_url:
         try:
             engine = create_database_engine(database_url)
@@ -35,16 +37,16 @@ async def database_lifespan(
             engine.dispose()
 
 
-@asynccontextmanager
-async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-    async with database_lifespan(application, load_database_url()):
-        yield
+async def require_local_client(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    client = request.client
+    if client is None or client.host not in {"127.0.0.1", "::1"}:
+        return JSONResponse({"detail": "La aplicación solo admite acceso local."}, status_code=403)
+    return await call_next(request)
 
 
-def create_app(
-    *,
-    lifespan: Callable[[FastAPI], AbstractAsyncContextManager[None]] = lifespan,
-) -> FastAPI:
+def create_app() -> FastAPI:
     application = FastAPI(
         title="Gestión Empresarial API",
         description="Backend de gestión empresarial.",
@@ -52,6 +54,12 @@ def create_app(
         lifespan=lifespan,
     )
     application.include_router(api_router)
+    if read_setting("CARGOS_DEV_WRITES_ENABLED").lower() == "true":
+        application.add_middleware(
+            TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"], www_redirect=False
+        )
+        application.middleware("http")(require_local_client)
+        application.include_router(write_router, prefix="/api")
     return application
 
 
