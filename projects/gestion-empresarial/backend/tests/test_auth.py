@@ -43,6 +43,7 @@ def auth_app(monkeypatch, tmp_path, role_session):
     monkeypatch.setenv("SUPABASE_URL", PROJECT_URL)
     monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", PUBLISHABLE_KEY)
     monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "true")
+    monkeypatch.setenv("CORS_ALLOWED_ORIGINS", "http://localhost:4200,http://127.0.0.1:4200")
     upstream = Mock(
         return_value=httpx.Response(
             200, json={"id": USER_ID, "email": "test@example.test", "roles": ["administrador"]}
@@ -284,6 +285,29 @@ def test_verified_user_can_list_cargos(auth_app):
     assert response.json() == []
     upstream.assert_called_once()
     session_called.assert_called_once()
+
+
+def test_cors_preserves_authentication_roles_and_exposes_location(auth_app, role_session):
+    app, upstream, session_called = auth_app
+    _, rows = role_session
+    origin_headers = {"Origin": "http://localhost:4200"}
+    auth_headers = {**origin_headers, **AUTH_HEADER}
+    with TestClient(app, **LOCAL_CLIENT) as client:
+        payload = {"nombre": "Supervisor"}
+        unauthorized = client.post("/api/cargos", headers=origin_headers, json=payload)
+        forbidden = client.post("/api/cargos", headers=auth_headers, json=payload)
+        rows.return_value = ["administrador"]
+        created = client.post("/api/cargos", headers=auth_headers, json=payload)
+
+    assert [unauthorized.status_code, forbidden.status_code, created.status_code] == [401, 403, 201]
+    assert unauthorized.headers["WWW-Authenticate"] == "Bearer"
+    assert created.headers["Location"] == "/api/cargos/2"
+    assert created.headers["Access-Control-Expose-Headers"] == "Location"
+    assert upstream.call_count == rows.call_count == 2
+    session_called.assert_called_once()
+    for response in (unauthorized, forbidden, created):
+        assert response.headers["Access-Control-Allow-Origin"] == origin_headers["Origin"]
+        assert "Access-Control-Allow-Credentials" not in response.headers
 
 
 def test_openapi_documents_bearer_on_protected_routes_only(auth_app):

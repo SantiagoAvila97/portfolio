@@ -4,6 +4,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 
 import httpx
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
@@ -13,7 +14,7 @@ from gestion_empresarial_api.api.router import api_router
 from gestion_empresarial_api.api.routes.cargos import write_router
 from gestion_empresarial_api.database import create_database_engine, load_database_url
 from gestion_empresarial_api.services.supabase_auth import SupabaseAuth, supabase_user_endpoint
-from gestion_empresarial_api.settings import read_setting
+from gestion_empresarial_api.settings import cors_allowed_origins, read_setting
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +73,15 @@ def create_app() -> FastAPI:
         )
         application.middleware("http")(require_local_client)
         application.include_router(write_router, prefix="/api")
+    # CORS queda por fuera de los controles locales para añadir headers incluso a sus rechazos.
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_allowed_origins(),
+        allow_methods=["GET", "POST", "PATCH"],
+        allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["Location"],
+        allow_credentials=False,
+    )
     return application
 
 

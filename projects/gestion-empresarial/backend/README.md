@@ -150,13 +150,27 @@ Un `PATCH` exitoso devuelve `200` y conserva los campos omitidos. La desactivaci
 
 Para volver al modo de lectura, cambia `CARGOS_DEV_WRITES_ENABLED` a `false` donde lo configuraste y reinicia Uvicorn. Las operaciones de escritura desaparecen de Swagger y devuelven `405`.
 
+## CORS para desarrollo local
+
+Configura `CORS_ALLOWED_ORIGINS` en el entorno del backend o en su `.env` local. La variable del proceso tiene prioridad. El ejemplo local es:
+
+```dotenv
+CORS_ALLOWED_ORIGINS=http://localhost:4200,http://127.0.0.1:4200
+```
+
+Añade cada origen de desarrollo por separado, con su esquema, host y puerto cuando corresponda. Usa comas como separador y evita comodines, rutas y barras finales. Si el valor falta o está vacío, ningún origen externo queda autorizado. Reinicia el backend tras cambiarlo.
+
+El navegador puede usar `GET`, `POST` y `PATCH` con los encabezados `Authorization` y `Content-Type`. Puede leer `Location` en la respuesta de una alta. La configuración usa `allow_credentials=False`, ya que el frontend adjuntará el Bearer token explícitamente.
+
+El middleware responde al preflight `OPTIONS` sin consultar Auth ni roles. Las solicitudes efectivas pasan por los controles locales, la autenticación y RBAC. Para un origen permitido, el navegador puede leer también las respuestas `401` y `403`. La lista CORS no habilita rutas de escritura ni concede permisos.
+
 ## Pruebas
 
 ```powershell
 python -m pytest
 ```
 
-Las pruebas verifican salud, el contrato Bearer, la matriz de roles y el aislamiento entre la sesión de autorización y las transacciones de cargos. Usan Auth y PostgreSQL simulados y se pueden ejecutar con el servidor detenido y sin credenciales de Supabase.
+Las pruebas verifican salud, el contrato Bearer, RBAC y el aislamiento entre sesiones. También cubren orígenes CORS permitidos y rechazados, preflight, errores de autenticación y acceso al encabezado `Location`. Usan Auth y PostgreSQL simulados y se pueden ejecutar con el servidor detenido y sin credenciales de Supabase.
 
 ## Organización
 
