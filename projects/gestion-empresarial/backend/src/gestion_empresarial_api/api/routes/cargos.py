@@ -10,19 +10,25 @@ from gestion_empresarial_api.api.dependencies import (
     AUTH_REQUIRED_RESPONSE,
     AUTH_UNAVAILABLE,
     DATABASE_UNAVAILABLE,
-    get_current_user,
+    ROLE_REQUIRED_RESPONSE,
     get_session,
+    require_roles,
 )
 from gestion_empresarial_api.models.cargo import Cargo
+from gestion_empresarial_api.models.roles import ADMINISTRADOR, CONSULTA
 from gestion_empresarial_api.repositories.cargos import list_cargos
 from gestion_empresarial_api.schemas.cargo import CargoCreate, CargoResponse, CargoUpdate
 from gestion_empresarial_api.services import cargos as service
 
 router = APIRouter(
-    tags=["Cargos"], dependencies=[Depends(get_current_user)], responses={401: AUTH_REQUIRED_RESPONSE}
+    tags=["Cargos"],
+    dependencies=[Depends(require_roles(ADMINISTRADOR, CONSULTA))],
+    responses={401: AUTH_REQUIRED_RESPONSE, 403: ROLE_REQUIRED_RESPONSE},
 )
 write_router = APIRouter(
-    tags=["Cargos"], dependencies=[Depends(get_current_user)], responses={401: AUTH_REQUIRED_RESPONSE}
+    tags=["Cargos"],
+    dependencies=[Depends(require_roles(ADMINISTRADOR))],
+    responses={401: AUTH_REQUIRED_RESPONSE, 403: ROLE_REQUIRED_RESPONSE},
 )
 CargoId = Annotated[int, Path(gt=0, le=2**63 - 1)]
 DatabaseSession = Annotated[Session, Depends(get_session)]
@@ -66,7 +72,7 @@ def cargo_http_errors() -> Iterator[None]:
     "/cargos",
     response_model=list[CargoResponse],
     summary="Listar cargos",
-    description="Devuelve todos los cargos, activos e inactivos, ordenados por ID ascendente.",
+    description="Devuelve todos los cargos ordenados por ID. Requiere administrador o consulta.",
     responses={503: UNAVAILABLE_RESPONSE},
 )
 def get_cargos(session: DatabaseSession) -> Sequence[Cargo]:
@@ -78,6 +84,7 @@ def get_cargos(session: DatabaseSession) -> Sequence[Cargo]:
     "/cargos/{id}",
     response_model=CargoResponse,
     summary="Consultar un cargo por ID",
+    description="Incluye cargos inactivos. Requiere administrador o consulta.",
     responses={404: NOT_FOUND_RESPONSE, 503: UNAVAILABLE_RESPONSE},
 )
 def get_cargo(id: CargoId, session: DatabaseSession) -> Cargo:
@@ -90,6 +97,7 @@ def get_cargo(id: CargoId, session: DatabaseSession) -> Cargo:
     response_model=CargoResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Crear un cargo (desarrollo local)",
+    description="Requiere el rol administrador.",
     responses={
         201: {
             "headers": {
@@ -111,7 +119,7 @@ def create_cargo(data: CargoCreate, session: DatabaseSession, response: Response
     "/cargos/{id}",
     response_model=CargoResponse,
     summary="Actualizar un cargo (desarrollo local)",
-    description="Modifica solo los campos enviados. Usa activo para desactivar o reactivar.",
+    description="Modifica solo los campos enviados. Usa activo para desactivar o reactivar. Requiere administrador.",
     responses={404: NOT_FOUND_RESPONSE, 409: NAME_CONFLICT_RESPONSE, 503: UNAVAILABLE_RESPONSE},
 )
 def update_cargo(id: CargoId, data: CargoUpdate, session: DatabaseSession) -> CargoResponse:

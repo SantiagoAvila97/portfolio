@@ -81,7 +81,7 @@ Con la API local en marcha, ejecuta este bloque en PowerShell. La contraseña se
 }
 ```
 
-1. Abre [Swagger UI](http://127.0.0.1:8000/docs), pulsa **Authorize** y pega solo el access token en **SupabaseBearer**, sin el prefijo `Bearer`. Confirma y prueba `GET /api/auth/me`. Debe responder `200` con el campo `id` del usuario autenticado. Desde el mismo Swagger puedes consultar cargos.
+1. Abre [Swagger UI](http://127.0.0.1:8000/docs), pulsa **Authorize** y pega solo el access token en **SupabaseBearer**, sin el prefijo `Bearer`. Confirma y prueba `GET /api/auth/me`. Debe responder `200` con el `id` verificado y la lista `roles`, que puede estar vacía. Para acceder a cargos necesitas un rol de la matriz de acceso.
 2. Al terminar, usa **Authorize → Logout** para quitar el token de Swagger y limpia el portapapeles. Si tienes activado su historial, elimina también esa entrada. Si el token vence, repite el inicio de sesión. Las contraseñas y los tokens se introducen en los prompts y no se guardan en el repositorio.
 
 ## Preparar el catálogo de cargos
@@ -91,6 +91,27 @@ Con la API local en marcha, ejecuta este bloque en PowerShell. La contraseña se
 3. Verifica que `SELECT count(*) FROM gestion_empresarial.cargos;` devuelva `5` y que la tabla tenga RLS habilitado y ninguna política. Los roles `anon`, `authenticated` y `service_role` deben carecer de `USAGE` en el esquema y `SELECT` en la tabla. Con un contexto de prueba de la Data API, la lectura directa de `cargos` debe rechazarse y no devolver filas.
 
 El script crea el esquema y la tabla, restringe el acceso y carga los datos ficticios en una transacción. Si los objetos ya existen, PostgreSQL rechaza la migración. La aplicación no ejecuta el script al arrancar.
+
+## Preparar la autorización por roles
+
+1. Con autorización para modificar Supabase, ejecuta una vez [`sql/002_create_roles.sql`](sql/002_create_roles.sql) después de la migración de cargos. Mantén `gestion_empresarial` fuera de **Data API → Exposed schemas**. Ambas tablas tienen RLS y los roles de la Data API carecen de acceso directo.
+2. En **Authentication → Users**, copia el UUID de cada usuario de prueba. Desde el backend y con `DATABASE_URL` apuntando al proyecto correcto, ejecuta el comando con los UUID reales:
+
+```powershell
+$adminId = Read-Host "UUID del usuario administrador"
+$consultaId = Read-Host "UUID del usuario de consulta"
+python -m gestion_empresarial_api.assign_roles --administrador $adminId --consulta $consultaId
+```
+
+Usa una conexión PostgreSQL con permisos de escritura sobre las tablas de roles. El comando requiere dos usuarios distintos, conserva las asignaciones anteriores y puede repetirse sin duplicarlas. Si falla una clave foránea, se revierten ambas asignaciones.
+
+| Rol asignado | Lectura de cargos | Escritura de cargos |
+| --- | --- | --- |
+| `administrador` | Listado y detalle | Alta y edición cuando están habilitadas las escrituras locales |
+| `consulta` | Listado y detalle | `403` cuando la ruta de escritura está habilitada |
+| Sin roles | `403` | `403` cuando la ruta de escritura está habilitada |
+
+La API verifica el token y consulta los roles por el UUID verificado en PostgreSQL. Un usuario con token válido y sin roles puede consultar `/api/auth/me`, que devuelve `roles: []`. Si PostgreSQL no puede consultar las asignaciones, la API responde `503` sin conceder acceso a cargos.
 
 ## Ejecutar y verificar
 
@@ -117,7 +138,7 @@ En [Swagger UI](http://127.0.0.1:8000/docs), abre cualquiera de las rutas y sele
 
 La aplicación arranca con las escrituras desactivadas. Para habilitar `POST` y `PATCH`, configura `CARGOS_DEV_WRITES_ENABLED=true` en tu `.env` local de desarrollo o en la terminal con `$env:CARGOS_DEV_WRITES_ENABLED = "true"`. La variable de la terminal tiene prioridad. Reinicia Uvicorn con el mismo comando de arriba y abre [Swagger UI local](http://127.0.0.1:8000/docs) para ver lecturas y escrituras.
 
-Todas las operaciones de cargos usan `DATABASE_URL`. Las altas y ediciones afectan la base de desarrollo de Supabase a la que apunta esa variable. Con las escrituras activadas, la aplicación exige un cliente y un encabezado `Host` locales, además de un usuario autenticado. Mantén el servidor en `127.0.0.1`, sin proxies, túneles ni publicación externa hasta implementar los controles de autorización.
+Todas las operaciones de cargos usan `DATABASE_URL`. Las altas y ediciones afectan la base a la que apunta esa variable. Con las escrituras activadas, la aplicación exige un cliente y un encabezado `Host` locales, además del rol `administrador`. Mantén el servidor en `127.0.0.1`, sin proxies, túneles ni publicación externa.
 
 Prueba la creación en Swagger con `POST /api/cargos` y `{"nombre":"Analista de Calidad","descripcion":"Turno diurno"}`. La respuesta `201` incluye el cargo activo y su URL en el encabezado `Location`. Usa el ID devuelto en `PATCH /api/cargos/{id}` y envía:
 
@@ -135,13 +156,13 @@ Para volver al modo de lectura, cambia `CARGOS_DEV_WRITES_ENABLED` a `false` don
 python -m pytest
 ```
 
-Las pruebas verifican salud, el contrato Bearer y la protección de las rutas con Supabase Auth simulado. Las pruebas del catálogo sustituyen la identidad y la sesión de PostgreSQL. Se pueden ejecutar con el servidor detenido y sin credenciales de Supabase.
+Las pruebas verifican salud, el contrato Bearer, la matriz de roles y el aislamiento entre la sesión de autorización y las transacciones de cargos. Usan Auth y PostgreSQL simulados y se pueden ejecutar con el servidor detenido y sin credenciales de Supabase.
 
 ## Organización
 
 - `src/gestion_empresarial_api/main.py` crea FastAPI y gestiona el motor y la fábrica de sesiones durante el ciclo de vida de la aplicación.
 - `src/gestion_empresarial_api/api/router.py` agrupa las rutas bajo `/api`.
-- `api/routes/` publica las rutas HTTP. `api/dependencies.py` verifica la identidad y gestiona la sesión de cada petición al catálogo.
+- `api/routes/` publica las rutas HTTP. `api/dependencies.py` verifica la identidad, lee los roles y gestiona la sesión independiente de cada petición al catálogo.
 - `models/`, `schemas/` y `repositories/` contienen el modelo de Cargo, los contratos de entrada y salida, y las operaciones de persistencia.
 - `services/` coordina el catálogo y consulta a Supabase Auth mediante un cliente HTTP compartido.
 - `src/gestion_empresarial_api/database.py` configura el motor de SQLAlchemy y ejecuta la comprobación de PostgreSQL.

@@ -1,11 +1,9 @@
 from datetime import datetime
 
 from sqlalchemy import BigInteger, Boolean, DateTime, Identity, String, Text, func, true
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
 
-
-class Base(DeclarativeBase):
-    pass
+from gestion_empresarial_api.models.base import Base
 
 
 class Cargo(Base):
