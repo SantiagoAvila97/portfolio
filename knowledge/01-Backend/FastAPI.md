@@ -9,7 +9,7 @@ flowchart LR
     R --> G["Endpoint: GET /cargos"]
 ```
 
-**Implementado.** `main.py` crea `FastAPI` e incluye el [[Router]] principal. Este compone el prefijo `/api` con los routers de salud, autenticación y cargos. Los middlewares envuelven las rutas. En `GET /api/cargos`, FastAPI usa [[Inyección de dependencias]] para [[Seguridad]] y sesiones, llama al manejador y aplica el modelo de respuesta mediante Pydantic.
+**Implementado.** `main.py` crea `FastAPI` e incluye el [[Router]] principal. Este compone el prefijo `/api` con los routers de salud, autenticación y cargos. Los middlewares envuelven las rutas. En `GET /api/cargos`, FastAPI usa [[Inyección de dependencias]] para los controles de seguridad y las sesiones, llama al manejador y aplica el modelo de respuesta mediante Pydantic.
 
 ## Ciclo de vida de FastAPI
 

@@ -5,8 +5,8 @@ Notas de mi formación en Frontend Architecture & Applied AI Engineering. Con tr
 ## Índices de la bóveda
 
 - [[Backend|Mapa de Backend]] reúne las notas de la fase y propone un recorrido por ellas.
-- [[PROGRESS|Progreso académico]] registra las evaluaciones, las prácticas realizadas y los próximos refuerzos.
-- [[Metodología de la bóveda]] describe cómo mantener los mapas, las notas y las validaciones.
+- **PROGRESS** registra las evaluaciones, las prácticas realizadas y los próximos refuerzos.
+- **Metodología de la bóveda** describe cómo mantener los mapas, las notas y las validaciones.
 
 ## Cómo leer las notas
 

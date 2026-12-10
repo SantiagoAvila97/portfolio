@@ -25,11 +25,11 @@ Mapa de contenido de la fase. Organiza las clases y prácticas del backend de Ge
 
 Sigue el recorrido desde FastAPI hacia Pydantic y el Schema de respuesta, o desde el Repository hacia SQLAlchemy y el Model de persistencia. La inyección de dependencias une el ciclo de vida de la aplicación con la sesión de cada petición.
 
-Para la práctica CRUD, parte de Arquitectura Backend y sigue Service → Repository → SQLAlchemy → Transacciones. Desde FastAPI, Configuración de entorno explica cuándo se habilitan las escrituras. REST y OpenAPI reúne las operaciones del catálogo y el significado de desactivar un cargo.
+Para la práctica CRUD, parte de Arquitectura Backend. Service explica las transacciones y conduce a Repository, que usa SQLAlchemy. Desde FastAPI, Configuración de entorno explica cuándo se habilitan las escrituras. REST y OpenAPI reúne las operaciones del catálogo y el significado de desactivar un cargo.
 
 ## Flujo de ejecución en Portfolio
 
-Abre [[Diagramas Backend|los ocho mapas integradores]] para recorrer la arquitectura, el arranque, las peticiones y sus errores. El recorrido de salud y `SELECT 1` está en Testing. El catálogo pasa además por los controles de acceso y las consultas a PostgreSQL.
+El ciclo de vida de la petición está en la nota HTTP. El arranque de la aplicación está en FastAPI y el diagnóstico de errores, en Testing. El recorrido de salud y `SELECT 1` está en Testing. El catálogo pasa además por los controles de acceso y las consultas a PostgreSQL.
 
 ## Clase 06 · Seguridad esencial
 

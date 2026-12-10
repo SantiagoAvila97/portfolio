@@ -56,10 +56,17 @@ flowchart TD
     class Repo,Model,ORM,Driver,DB data
 ```
 
-Los enlaces del diagrama indican llamadas o dependencias. Supabase Auth verifica la identidad por HTTP; PostgreSQL se alcanza por el driver y conserva roles y cargos. La validación del contrato vive en el límite de la API. Para ver el orden de ejecución, sigue el [[Ciclo de vida de una petición HTTP]].
+Los enlaces del diagrama indican llamadas o dependencias. Supabase Auth verifica la identidad por HTTP; PostgreSQL se alcanza por el driver y conserva roles y cargos. La validación del contrato vive en el límite de la API. El orden de ejecución se detalla en «Ciclo de vida de una petición HTTP», en la nota HTTP.
 
 [Composición de la aplicación](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/src/gestion_empresarial_api/main.py) · [Dependencias de seguridad](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/dependencies.py) · [Persistencia](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/src/gestion_empresarial_api/repositories/cargos.py)
 
 [Composición del router](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/router.py) · [Endpoint de salud](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/health.py)
 
 Relacionado: [[Monorepo]]
+
+## Recorrido de repaso
+
+- Ubica los límites entre HTTP, seguridad, negocio y persistencia. Sigue en HTTP la ida, los rechazos y el retorno de la respuesta.
+- Revisa en FastAPI qué se prepara al arrancar, qué pertenece a cada petición y qué se libera al apagar.
+- Compara qué negocia el preflight de CORS, quién emite y verifica el token y cómo RBAC decide qué puede hacer el usuario autenticado.
+- En transacciones, compara un alta confirmada con un conflicto por un nombre duplicado. Usa el diagnóstico de Testing para elegir la primera comprobación según el síntoma.
