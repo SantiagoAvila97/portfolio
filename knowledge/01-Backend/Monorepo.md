@@ -17,7 +17,7 @@ flowchart TD
     F -.->|consume HTTP| B
 ```
 
-En esta arquitectura, el shell compone la experiencia de navegación, el microfrontend aporta una capacidad de negocio y el backend expone el contrato [[REST y OpenAPI|HTTP]]. La compatibilidad entre esos contratos importa cuando cada parte puede desplegarse por separado.
+En esta arquitectura, el shell compone la experiencia de navegación, el microfrontend aporta una capacidad de negocio y el backend expone el contrato HTTP. La compatibilidad entre esos contratos importa cuando cada parte puede desplegarse por separado.
 
 **Implementado en Portfolio.** El backend vive en `projects/gestion-empresarial/backend` con su propio `pyproject.toml`, comandos y pruebas. El shell, el microfrontend y los despliegues del diagrama corresponden al patrón estudiado.
 

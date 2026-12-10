@@ -13,4 +13,6 @@ flowchart LR
 
 El ejemplo versionado declara `false`. Para probar escrituras, se usa `true` en el entorno local y se reinicia Uvicorn. Las escrituras modifican la base que indica `DATABASE_URL`. Con el flag activo, el código exige una IP de cliente de loopback y un encabezado `Host` local. Esa comprobación limita el uso a desarrollo, sin aportar identidad ni permisos por usuario.
 
+`SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` configuran el proveedor de identidad. `CORS_ALLOWED_ORIGINS` define los orígenes permitidos en navegador. Las rutas de escritura, el acceso al proveedor Auth y la política del navegador son ajustes independientes. Los cambios se cargan al reiniciar el backend.
+
 [Registro condicional de rutas](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/main.py) · [Lectura de configuración](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/settings.py) · [Configuración de ejemplo](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/.env.example)

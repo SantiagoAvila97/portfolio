@@ -23,6 +23,6 @@ sequenceDiagram
     D->>D: Salir del with y cerrar la sesión
 ```
 
-[[SQLAlchemy]] gestiona la sesión y la conexión. La fábrica vive durante el ciclo de la aplicación, mientras que cada sesión pertenece a una petición. La analogía en ASP.NET Core es un `DbContext` con alcance por petición registrado mediante `AddDbContext`.
+SQLAlchemy gestiona la sesión y la conexión. La fábrica vive durante el ciclo de la aplicación, mientras que cada sesión pertenece a una petición. La analogía en ASP.NET Core es un `DbContext` con alcance por petición registrado mediante `AddDbContext`.
 
 [Dependencia del backend](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/dependencies.py) · [Dependencias con yield en FastAPI](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/) · [Alcance de DbContext en EF Core](https://learn.microsoft.com/en-us/ef/core/miscellaneous/configuring-dbcontext)

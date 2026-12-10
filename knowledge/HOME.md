@@ -6,6 +6,7 @@ Notas de mi formación en Frontend Architecture & Applied AI Engineering. Con tr
 
 - [[Backend|Mapa de Backend]] reúne las notas de la fase y propone un recorrido por ellas.
 - [[PROGRESS|Progreso académico]] registra las evaluaciones, las prácticas realizadas y los próximos refuerzos.
+- [[Metodología de la bóveda]] describe cómo mantener los mapas, las notas y las validaciones.
 
 ## Cómo leer las notas
 
@@ -13,4 +14,4 @@ Notas de mi formación en Frontend Architecture & Applied AI Engineering. Con tr
 
 Las carpetas de Frontend Architecture, Applied AI, RAG, Agentic AI y Production AI quedan reservadas. Cada fase tendrá su propio mapa de contenido cuando empiece su estudio.
 
-[Repositorio Portfolio](https://github.com/SantiagoAvila97/portfolio) · [Versión de referencia del backend](https://github.com/SantiagoAvila97/portfolio/tree/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend)
+[Repositorio Portfolio](https://github.com/SantiagoAvila97/portfolio) · [Versión de referencia del backend](https://github.com/SantiagoAvila97/portfolio/tree/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend)

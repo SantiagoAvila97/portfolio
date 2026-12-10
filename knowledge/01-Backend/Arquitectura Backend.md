@@ -20,7 +20,45 @@ El middleware envuelve la atención de la petición y puede aplicar políticas t
 
 ## Implementado en Portfolio
 
-La aplicación registra un router de API y delega la ruta de salud a un módulo dedicado. `get_health` devuelve un resultado fijo y vive en la capa HTTP. La comprobación básica de conexión se ejecuta aparte. El listado llama a `list_cargos` en el repositorio. La consulta por ID, el alta y la edición pasan por el [[Service]], que coordina la búsqueda, las reglas de actualización y las transacciones de escritura.
+La aplicación registra un router de API y delega la ruta de salud a un módulo dedicado. `get_health` devuelve un resultado fijo y vive en la capa HTTP. La comprobación básica de conexión se ejecuta aparte. El listado llama a `list_cargos` en el repositorio. La consulta por ID, el alta y la edición pasan por el Service, que coordina la búsqueda, las reglas de actualización y las transacciones de escritura.
+
+## Arquitectura general de Gestión Empresarial
+
+```mermaid
+flowchart TD
+    Swagger["Cliente actual: Swagger UI"]
+    Angular["Frontend Angular: pendiente"]
+    Swagger --> HTTP["Uvicorn / ASGI"]
+    Angular -.->|integración futura| HTTP
+    HTTP --> API["FastAPI"]
+    API --> MW["Middlewares: CORS y controles locales"]
+    MW --> Router["Routers HTTP"]
+    Router --> Checks["Seguridad: identidad y roles"]
+    Checks -->|verifica Bearer| Auth["Supabase Auth"]
+    Checks -->|consulta roles| ORM["SQLAlchemy"]
+    Router --> Contract["Schemas Pydantic"]
+    Router -->|detalle y escrituras| Service["Services"]
+    Router -->|listado| Repo["Repositories"]
+    Service --> Repo
+    Repo --> Model["Models ORM"]
+    Repo --> ORM
+    ORM --> Driver["Psycopg"]
+    Driver --> DB["Supabase PostgreSQL"]
+    classDef http fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef app fill:#ccfbf1,stroke:#0f766e,color:#134e4a
+    classDef security fill:#fce7f3,stroke:#be185d,color:#500724
+    classDef domain fill:#fef3c7,stroke:#b45309,color:#451a03
+    classDef data fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+    class Swagger,Angular,HTTP http
+    class API,MW,Router,Contract app
+    class Checks,Auth security
+    class Service domain
+    class Repo,Model,ORM,Driver,DB data
+```
+
+Los enlaces del diagrama indican llamadas o dependencias. Supabase Auth verifica la identidad por HTTP; PostgreSQL se alcanza por el driver y conserva roles y cargos. La validación del contrato vive en el límite de la API. Para ver el orden de ejecución, sigue el [[Ciclo de vida de una petición HTTP]].
+
+[Composición de la aplicación](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/src/gestion_empresarial_api/main.py) · [Dependencias de seguridad](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/dependencies.py) · [Persistencia](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/src/gestion_empresarial_api/repositories/cargos.py)
 
 [Composición del router](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/router.py) · [Endpoint de salud](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/health.py)
 

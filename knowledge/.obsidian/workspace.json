@@ -11,14 +11,10 @@
             "id": "ebea8e8d1afe6a37",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "01-Backend/Pydantic.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Pydantic"
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
             }
           }
         ]
@@ -187,20 +183,33 @@
   },
   "active": "ebea8e8d1afe6a37",
   "lastOpenFiles": [
-    "01-Backend/Schema.md",
+    "01-Backend/CORS.md",
+    "01-Backend/Python.md",
+    "01-Backend/Autorización y RBAC.md",
+    "01-Backend/FastAPI.md",
+    "01-Backend/Diagramas/Mapa de Arquitectura Backend.canvas",
+    "01-Backend/Diagramas/Diagramas Backend.md",
+    "HOME.md",
+    "Metodología de la bóveda.md",
+    "01-Backend/Diagramas/Diagnóstico de errores.md",
+    "01-Backend/JWT.md",
+    "01-Backend/Autenticación.md",
+    "01-Backend/Seguridad.md",
+    "01-Backend/Middlewares.md",
+    "01-Backend/Router.md",
+    "01-Backend/HTTP.md",
+    "01-Backend/Diagramas/Ciclo de vida de una petición HTTP.md",
+    "01-Backend/Diagramas",
+    "01-Backend/Monorepo.md",
     "01-Backend/Pydantic.md",
+    "01-Backend/Schema.md",
     "01-Backend/Configuración de entorno.md",
     "01-Backend/Transacciones.md",
     "01-Backend/Service.md",
     "01-Backend/Inyección de dependencias.md",
     "01-Backend/Repository.md",
     "01-Backend/Model.md",
-    "01-Backend/FastAPI.md",
     "01-Backend/Backend.md",
-    "01-Backend/Arquitectura Backend.md",
-    "HOME.md",
-    "01-Backend/Monorepo.md",
-    "01-Backend/REST y OpenAPI.md",
-    "01-Backend/Python.md"
+    "01-Backend/Arquitectura Backend.md"
   ]
 }

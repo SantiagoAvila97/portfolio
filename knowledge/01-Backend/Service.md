@@ -2,6 +2,8 @@
 
 El service coordina un caso de uso entre la ruta HTTP y el [[Repository]]. En Gestión Empresarial, la ruta recibe datos validados y traduce el resultado a HTTP. El service decide qué hacer y delimita la operación que se guarda en la base.
 
+Los casos de escritura delimitan sus [[Transacciones]] en esta capa.
+
 | Caso de uso | Qué decide el service |
 | --- | --- |
 | Buscar un cargo | Si no existe, lanza `CargoNotFound`. |

@@ -10,8 +10,14 @@ El catálogo usa schemas independientes para crear, editar y responder. El model
 
 Los schemas de entrada recortan los espacios de los extremos del nombre y requieren de 1 a 100 caracteres cuando se envía.
 
+## Entrada, modelo y salida
+
 ```mermaid
 flowchart LR
+    POST["POST: CargoCreate"] --> UseCase["Service aplica campos validados"]
+    PATCH["PATCH: CargoUpdate"] --> UseCase
+    UseCase --> ORM
+    ORM <-->|mapeo y persistencia| Row["Fila PostgreSQL"]
     ORM["Cargo: objeto ORM"] -->|leer atributos| DTO["CargoResponse: contrato de salida"]
     DTO --> JSON["JSON para el cliente"]
     DTO --> OPENAPI["Esquema de respuesta en OpenAPI"]

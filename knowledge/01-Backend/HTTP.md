@@ -32,4 +32,4 @@ En el diagnóstico, `SELECT 1` devolvió `1` y `to_regclass('gestion_empresarial
 
 [Contrato del endpoint de salud](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/health.py)
 
-Relacionado: [[REST y OpenAPI]]
+Para recorrer el contrato y el procesamiento de solicitudes: [[REST y OpenAPI]] · [[Middlewares]]. Para investigar una respuesta inesperada, consulta [[Diagnóstico de errores]].

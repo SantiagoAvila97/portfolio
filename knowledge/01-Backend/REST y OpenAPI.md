@@ -11,7 +11,7 @@ flowchart LR
     U --> G["Probar GET /api/cargos"]
 ```
 
-OpenAPI describe operaciones y esquemas en un documento procesable. Swagger UI renderiza ese documento y permite enviar peticiones de prueba. [[Pydantic]] aporta los schemas de entrada y de respuesta al contrato generado por FastAPI. Las escrituras aparecen en el mismo contrato cuando se habilitan localmente.
+OpenAPI describe operaciones y esquemas en un documento procesable. Swagger UI renderiza ese documento y permite enviar peticiones de prueba. Pydantic aporta los schemas de entrada y de respuesta al contrato generado por FastAPI. Las escrituras aparecen en el mismo contrato cuando se habilitan localmente.
 
 | Operación | Respuesta exitosa |
 | --- | --- |

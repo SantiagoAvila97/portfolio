@@ -29,35 +29,10 @@ Para la práctica CRUD, parte de Arquitectura Backend y sigue Service → Reposi
 
 ## Flujo de ejecución en Portfolio
 
-```mermaid
-flowchart TD
-    subgraph HTTP["Petición HTTP"]
-        Client["Cliente"] --> Uvicorn["Uvicorn"]
-        Uvicorn --> App["FastAPI"]
-        App --> Router["APIRouter: prefijo /api"]
-        Router --> Health["GET /api/health"]
-        Health --> Response["HTTP 200 con status ok"]
-        Router --> Catalog["GET /api/cargos"]
-        Catalog --> Session["Depends(get_session): sesión de la petición"]
-        Session --> Repo["Repository: list_cargos(session)"]
-        Repo --> ORM["SQLAlchemy: SELECT Cargo ORDER BY id"]
-        ORM --> PgDriver["Psycopg"]
-        PgDriver --> CargoTable["Supabase: gestion_empresarial.cargos"]
-        CargoTable -->|filas devueltas por Psycopg| Results["SQLAlchemy: objetos Cargo"]
-        Results --> Contract["FastAPI y Pydantic: CargoResponse"]
-        Contract --> CatalogOK["HTTP 200 con lista JSON"]
-        Session -->|fábrica ausente| CatalogError["HTTP 503"]
-        ORM -->|error de acceso capturado por la ruta| CatalogError
-    end
-    subgraph DB["Comprobación de PostgreSQL desde la terminal"]
-        CLI["python -m gestion_empresarial_api.database"] --> Config["Leer DATABASE_URL"]
-        Config --> Engine["SQLAlchemy Engine"]
-        Engine --> Driver["Psycopg"]
-        Driver -->|SELECT 1| Postgres["PostgreSQL en Supabase"]
-        Postgres -->|devuelve 1| Success["Conexión comprobada; código 0"]
-    end
-```
+Abre [[Diagramas Backend|los ocho mapas integradores]] para recorrer la arquitectura, el arranque, las peticiones y sus errores. El recorrido de salud y `SELECT 1` está en Testing. El catálogo pasa además por los controles de acceso y las consultas a PostgreSQL.
 
-`/api/health` responde sin consultar PostgreSQL. El comando `SELECT 1` comprueba la conexión. `/api/cargos` además depende de que exista la tabla y de que el rol del backend pueda leerla. La sesión de la petición se cierra al finalizar.
+## Clase 06 · Seguridad esencial
 
-[Rutas del catálogo](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/cargos.py) · [Service](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/services/cargos.py) · [Repositorio](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/repositories/cargos.py)
+Seguridad reúne identidad y permisos. Desde FastAPI puedes recorrer las dependencias de seguridad; desde HTTP, los middlewares y el preflight. El futuro frontend Angular consumirá este contrato, pero aún no forma parte del sistema.
+
+[Rutas del catálogo](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/cargos.py) · [Pruebas de autorización](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/tests/test_auth.py)
