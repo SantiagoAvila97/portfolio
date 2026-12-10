@@ -28,6 +28,10 @@ Para comprobar PostgreSQL, ejecuta `python -m gestion_empresarial_api.database` 
 
 El repositorio incluye pruebas del contrato JSON y OpenAPI, del catálogo vacío, del manejo de `503` y del cierre de la sesión. Las pruebas HTTP del catálogo sustituyen la sesión o la configuración y no necesitan Supabase. Existe además una comprobación del DDL que SQLAlchemy genera para el modelo PostgreSQL.
 
+La suite de CRUD también cubre alta con `Location`, edición parcial, desactivación y reactivación, validación `422`, conflictos `409` y rollback cuando falla la confirmación. Verifica que el mismo OpenAPI muestre u oculte las escrituras según el entorno. La prueba de conflicto simula el diagnóstico de PostgreSQL. Una prueba con sesiones sustituidas no mide concurrencia ni bloqueos reales de la base.
+
+[Pruebas de operaciones CRUD](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/tests/test_cargo_operations.py)
+
 [Pruebas del catálogo](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/tests/test_cargos.py)
 
 [Pruebas existentes](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/tests/test_health.py) · [Comprobación de PostgreSQL](https://github.com/SantiagoAvila97/portfolio/blob/972f40b53dcda2e83f2c6c57c8b4ab8ceb0d63d7/projects/gestion-empresarial/backend/src/gestion_empresarial_api/database.py)

@@ -17,8 +17,10 @@ El `lifespan` en `main.py` lee la configuración al arrancar y, si es válida, c
 
 La API puede arrancar aunque no tenga una fábrica configurada. Salud sigue respondiendo, mientras que el catálogo devuelve `503` si falta su dependencia.
 
+La [[Configuración de entorno]] determina, al crear la aplicación, si también se registra el router de escritura. Los endpoints habilitados comparten el servidor, el documento OpenAPI y el ciclo de vida de la aplicación.
+
 Uvicorn sirve la aplicación mediante ASGI. Como analogía en ASP.NET Core, Kestrel ocupa el rol de servidor HTTP y el enrutamiento de la aplicación elige el manejador.
 
-[Aplicación y lifespan](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/src/gestion_empresarial_api/main.py) · [Router](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/router.py) · [Lifespan en FastAPI](https://fastapi.tiangolo.com/advanced/events/)
+[Aplicación y lifespan](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/main.py) · [Router](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/router.py) · [Lifespan en FastAPI](https://fastapi.tiangolo.com/advanced/events/)
 
 Relacionado: [[REST y OpenAPI]] · [[Testing]]

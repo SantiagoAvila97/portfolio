@@ -11,10 +11,14 @@
             "id": "ebea8e8d1afe6a37",
             "type": "leaf",
             "state": {
-              "type": "graph",
-              "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Graph view"
+              "type": "markdown",
+              "state": {
+                "file": "01-Backend/Pydantic.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Pydantic"
             }
           }
         ]
@@ -183,11 +187,14 @@
   },
   "active": "ebea8e8d1afe6a37",
   "lastOpenFiles": [
+    "01-Backend/Schema.md",
+    "01-Backend/Pydantic.md",
+    "01-Backend/Configuración de entorno.md",
+    "01-Backend/Transacciones.md",
+    "01-Backend/Service.md",
     "01-Backend/Inyección de dependencias.md",
     "01-Backend/Repository.md",
     "01-Backend/Model.md",
-    "01-Backend/Schema.md",
-    "01-Backend/Pydantic.md",
     "01-Backend/FastAPI.md",
     "01-Backend/Backend.md",
     "01-Backend/Arquitectura Backend.md",

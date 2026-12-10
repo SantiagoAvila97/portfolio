@@ -1,6 +1,14 @@
 # Schema
 
-Un schema de respuesta define qué recibe el cliente. `CargoResponse` declara `id`, `nombre` (hasta 100 caracteres), `descripcion` (presente y nullable), `activo` y `creado_en` (serializado como fecha y hora). Es el contrato del catálogo de lectura.
+El catálogo usa schemas independientes para crear, editar y responder. El modelo ORM `Cargo` sigue representando la fila persistida.
+
+| Schema | Contrato |
+| --- | --- |
+| `CargoCreate` | Requiere `nombre` y admite `descripcion` opcional. PostgreSQL genera `id`, `activo=true` y `creado_en`. |
+| `CargoUpdate` | Admite cambios en `nombre`, `descripcion` o `activo`. Rechaza un cuerpo vacío, campos extra y `null` en nombre o activo. |
+| `CargoResponse` | Devuelve `id`, `nombre`, `descripcion` nullable, `activo` y `creado_en` como fecha y hora. |
+
+Los schemas de entrada recortan los espacios de los extremos del nombre y requieren de 1 a 100 caracteres cuando se envía.
 
 ```mermaid
 flowchart LR
@@ -16,4 +24,8 @@ flowchart LR
 
 Una equivalencia en .NET es **entidad de EF Core y DTO de respuesta de ASP.NET Core**. Ambos pueden tener campos con los mismos nombres. El DTO puede evolucionar por separado del mapeo relacional. Aquí, “schema de respuesta” y “esquema PostgreSQL” son conceptos distintos.
 
-[Schema de respuesta](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/src/gestion_empresarial_api/schemas/cargo.py) · [Modelo de persistencia](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/src/gestion_empresarial_api/models/cargo.py)
+## Actualización parcial
+
+El service aplica `data.model_dump(exclude_unset=True)` a `CargoUpdate`. Si el cliente omite `descripcion`, se conserva el valor existente. Si envía `{"descripcion": null}`, se limpia. `{"activo": false}` también se conserva en el diccionario porque el cliente lo envió explícitamente.
+
+[Schemas del catálogo](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/schemas/cargo.py) · [Aplicación de los campos en el service](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/services/cargos.py) · [Campos omitidos en Pydantic](https://docs.pydantic.dev/latest/concepts/serialization/#excluding-and-including-fields-based-on-their-value)

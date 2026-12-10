@@ -25,6 +25,8 @@ Mapa de contenido de la fase. Organiza las clases y prácticas del backend de Ge
 
 Sigue el recorrido desde FastAPI hacia Pydantic y el Schema de respuesta, o desde el Repository hacia SQLAlchemy y el Model de persistencia. La inyección de dependencias une el ciclo de vida de la aplicación con la sesión de cada petición.
 
+Para la práctica CRUD, parte de Arquitectura Backend y sigue Service → Repository → SQLAlchemy → Transacciones. Desde FastAPI, Configuración de entorno explica cuándo se habilitan las escrituras. REST y OpenAPI reúne las operaciones del catálogo y el significado de desactivar un cargo.
+
 ## Flujo de ejecución en Portfolio
 
 ```mermaid
@@ -58,4 +60,4 @@ flowchart TD
 
 `/api/health` responde sin consultar PostgreSQL. El comando `SELECT 1` comprueba la conexión. `/api/cargos` además depende de que exista la tabla y de que el rol del backend pueda leerla. La sesión de la petición se cierra al finalizar.
 
-[Ruta del catálogo](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/cargos.py) · [Repositorio](https://github.com/SantiagoAvila97/portfolio/blob/cfd6da466a0640e876c0f5b2b3bdd822b70df512/projects/gestion-empresarial/backend/src/gestion_empresarial_api/repositories/cargos.py)
+[Rutas del catálogo](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/api/routes/cargos.py) · [Service](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/services/cargos.py) · [Repositorio](https://github.com/SantiagoAvila97/portfolio/blob/b9dabfe482f16bd1011a5461ec6858ae215ea0cb/projects/gestion-empresarial/backend/src/gestion_empresarial_api/repositories/cargos.py)
