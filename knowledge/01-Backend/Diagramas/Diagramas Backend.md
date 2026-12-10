@@ -1,6 +1,6 @@
 # Diagramas Backend
 
-Ocho mapas para recorrer Gestión Empresarial desde la petición hasta la base de datos. Usa el [[01-Backend/Diagramas/Mapa de Arquitectura Backend.canvas|Canvas navegable]] para abrir las notas desde sus tarjetas.
+Ocho diagramas para profundizar en Gestión Empresarial desde la petición hasta la base de datos. Usa el [[01-Backend/Diagramas/Mapa de Arquitectura Backend.canvas|Canvas navegable]] para recorrer el flujo y abrir las notas.
 
 | Mapa | Pregunta que responde |
 | --- | --- |
@@ -13,6 +13,6 @@ Ocho mapas para recorrer Gestión Empresarial desde la petición hasta la base d
 | G · [[Transacciones#Persistencia y transacciones|Persistencia y transacciones]] | ¿Cómo se guarda un cargo y qué cambia si el nombre está duplicado? |
 | H · [[Diagnóstico de errores]] | ¿Qué revisar primero según el síntoma? |
 
-**Colores del mapa general y del Canvas:** azul para HTTP, magenta para seguridad, verde azulado para aplicación y contratos, ámbar para negocio, violeta para persistencia. Las conexiones indican llamadas, dependencias o un retorno de datos según su etiqueta.
+**Colores del mapa general:** azul para HTTP, magenta para seguridad, verde azulado para aplicación y contratos, ámbar para negocio y violeta para persistencia.
 
 **Recorrido de repaso.** Empieza en A y B. Sigue D–F para explicar por qué una petición puede detenerse antes de entrar al negocio. Continúa en G para comparar una alta y un conflicto. Usa H para practicar el diagnóstico. C se estudia aparte porque describe el proceso de aplicación, que aloja muchas peticiones.
