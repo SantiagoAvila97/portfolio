@@ -1,6 +1,6 @@
 # Gestión Empresarial API
 
-Backend independiente para una aplicación de gestión empresarial. Expone un endpoint de salud, un catálogo de cargos de solo lectura, documentación interactiva y una comprobación de conexión a PostgreSQL.
+Backend independiente para una aplicación de gestión empresarial. Expone un endpoint público de salud, un catálogo de cargos protegido por Supabase Auth, documentación interactiva y una comprobación de conexión a PostgreSQL.
 
 ## Instalación en PowerShell
 
@@ -17,10 +17,10 @@ Si PowerShell bloquea la activación, ejecuta los comandos `python` de instalaci
 
 ## Configurar Supabase y comprobar la conexión
 
-Desde la carpeta del backend, crea `projects/gestion-empresarial/backend/.env` a partir del ejemplo:
+Desde la carpeta del backend, crea `.env` a partir del ejemplo si aún no existe:
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 ```
 
 En el panel del proyecto `gestion-empresarial`, abre **Connect** y elige **Session pooler**. Edita personalmente `DATABASE_URL` en tu `.env` local, que está excluido de Git. Copia del panel el usuario completo, el host y el nombre de la base de datos. Usa el puerto `5432`, cambia el prefijo a `postgresql+psycopg://` y conserva `sslmode=require` para exigir SSL. Sustituye el marcador de contraseña por la contraseña de la base de datos. Codifica en formato URL los caracteres reservados de la contraseña, por ejemplo `@` como `%40` y `#` como `%23`. Consulta la [guía de conexiones de Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres).
@@ -32,6 +32,57 @@ python -m gestion_empresarial_api.database
 ```
 
 El comando abre una conexión, ejecuta `SELECT 1` y finaliza con código `0` si obtiene `1`. Si falta la configuración o la conexión falla, devuelve código `1` y muestra un mensaje sin imprimir la URL. Puedes ejecutarlo con el servidor detenido.
+
+## Configurar Supabase Auth
+
+En el mismo `.env` local, completa `SUPABASE_URL` con el origen HTTPS del proyecto y `SUPABASE_PUBLISHABLE_KEY` con su clave `sb_publishable_…`. Usa los datos de **Connect** o **Settings → API Keys** del mismo proyecto donde están los usuarios de prueba. Las variables del proceso tienen prioridad. La clave publicable identifica la aplicación ante Supabase. El access token identifica al usuario. El backend verifica ese token con la API de Auth en cada petición protegida.
+
+### Probar la identidad en Swagger
+
+Con la API local en marcha, ejecuta este bloque en PowerShell. La contraseña se solicita en un prompt protegido y el token se copia sin imprimirlo en la terminal.
+
+```powershell
+& {
+    $authProject = [uri](Read-Host "URL HTTPS del proyecto, igual que SUPABASE_URL")
+    if ($authProject.Scheme -ne "https" -or -not $authProject.Host -or
+        $authProject.UserInfo -or $authProject.AbsolutePath -ne "/" -or
+        $authProject.Query -or $authProject.Fragment) {
+        throw "Introduce únicamente el origen HTTPS de tu proyecto."
+    }
+
+    $authKey = Read-Host "Clave publicable del proyecto (sb_publishable_...)"
+    if ($authKey -cnotmatch '^sb_publishable_[A-Za-z0-9_-]+$') {
+        throw "Introduce una clave publicable de Supabase."
+    }
+
+    $authEmail = Read-Host "Correo del usuario de prueba"
+    $authPassword = Read-Host "Contraseña del usuario de prueba" -AsSecureString
+    try {
+        $credential = [pscredential]::new($authEmail, $authPassword)
+        $request = @{
+            Method = "Post"
+            Uri = $authProject.GetLeftPart([System.UriPartial]::Authority) + "/auth/v1/token?grant_type=password"
+            Headers = @{ apikey = $authKey }
+            ContentType = "application/json"
+            Body = @{ email = $authEmail; password = $credential.GetNetworkCredential().Password } | ConvertTo-Json -Compress
+            MaximumRedirection = 0
+            TimeoutSec = 10
+            ErrorAction = "Stop"
+        }
+        $login = Invoke-RestMethod @request
+        if (-not $login.access_token) { throw "La respuesta no incluye un token." }
+        Set-Clipboard -Value $login.access_token -ErrorAction Stop
+        Write-Host "Access token copiado temporalmente al portapapeles."
+    } catch {
+        Write-Warning "No se pudo completar el inicio de sesión. Revisa el proyecto y las credenciales de prueba."
+    } finally {
+        $authPassword.Dispose()
+    }
+}
+```
+
+1. Abre [Swagger UI](http://127.0.0.1:8000/docs), pulsa **Authorize** y pega solo el access token en **SupabaseBearer**, sin el prefijo `Bearer`. Confirma y prueba `GET /api/auth/me`. Debe responder `200` con el campo `id` del usuario autenticado. Desde el mismo Swagger puedes consultar cargos.
+2. Al terminar, usa **Authorize → Logout** para quitar el token de Swagger y limpia el portapapeles. Si tienes activado su historial, elimina también esa entrada. Si el token vence, repite el inicio de sesión. Las contraseñas y los tokens se introducen en los prompts y no se guardan en el repositorio.
 
 ## Preparar el catálogo de cargos
 
@@ -54,7 +105,7 @@ curl.exe -i http://127.0.0.1:8000/api/health
 curl.exe -i http://127.0.0.1:8000/api/cargos
 ```
 
-`GET /api/health` devuelve HTTP 200 y `{"status": "ok"}` cuando la aplicación responde. La ruta funciona sin `DATABASE_URL` y no consulta PostgreSQL.
+`GET /api/health` devuelve HTTP 200 y `{"status": "ok"}` cuando la aplicación responde. Es público y funciona sin credenciales de Auth ni de PostgreSQL. `GET /api/auth/me` y todas las rutas de cargos requieren un access token válido. Sin él devuelven `401` con `WWW-Authenticate: Bearer`. Si Auth no puede verificarlo por un fallo del proveedor o de configuración, devuelven `503`.
 
 `GET /api/cargos` devuelve HTTP 200 con los cargos activos e inactivos ordenados por ID ascendente. Cada registro incluye `id`, `nombre`, `descripcion` (puede ser `null`), `activo` y `creado_en` con zona horaria. Un catálogo vacío devuelve `[]`. Si falta una configuración válida o PostgreSQL no puede ejecutar la consulta, la ruta devuelve HTTP 503.
 
@@ -66,7 +117,7 @@ En [Swagger UI](http://127.0.0.1:8000/docs), abre cualquiera de las rutas y sele
 
 La aplicación arranca con las escrituras desactivadas. Para habilitar `POST` y `PATCH`, configura `CARGOS_DEV_WRITES_ENABLED=true` en tu `.env` local de desarrollo o en la terminal con `$env:CARGOS_DEV_WRITES_ENABLED = "true"`. La variable de la terminal tiene prioridad. Reinicia Uvicorn con el mismo comando de arriba y abre [Swagger UI local](http://127.0.0.1:8000/docs) para ver lecturas y escrituras.
 
-Todas las operaciones usan `DATABASE_URL`. Las altas y ediciones afectan la base de desarrollo de Supabase a la que apunta esa variable. Con las escrituras activadas, la aplicación exige un cliente y un encabezado `Host` locales. Mantén el servidor en `127.0.0.1`, sin proxies, túneles ni publicación externa hasta implementar autenticación y autorización.
+Todas las operaciones de cargos usan `DATABASE_URL`. Las altas y ediciones afectan la base de desarrollo de Supabase a la que apunta esa variable. Con las escrituras activadas, la aplicación exige un cliente y un encabezado `Host` locales, además de un usuario autenticado. Mantén el servidor en `127.0.0.1`, sin proxies, túneles ni publicación externa hasta implementar los controles de autorización.
 
 Prueba la creación en Swagger con `POST /api/cargos` y `{"nombre":"Analista de Calidad","descripcion":"Turno diurno"}`. La respuesta `201` incluye el cargo activo y su URL en el encabezado `Location`. Usa el ID devuelto en `PATCH /api/cargos/{id}` y envía:
 
@@ -84,15 +135,15 @@ Para volver al modo de lectura, cambia `CARGOS_DEV_WRITES_ENABLED` a `false` don
 python -m pytest
 ```
 
-Las pruebas verifican salud, Swagger, el contrato OpenAPI y el catálogo con sesiones sustituidas. Cubren lectura por ID, altas, cambios parciales, desactivación, reactivación, rollback y la activación explícita de escrituras. Se pueden ejecutar con el servidor detenido y sin credenciales de Supabase.
+Las pruebas verifican salud, el contrato Bearer y la protección de las rutas con Supabase Auth simulado. Las pruebas del catálogo sustituyen la identidad y la sesión de PostgreSQL. Se pueden ejecutar con el servidor detenido y sin credenciales de Supabase.
 
 ## Organización
 
 - `src/gestion_empresarial_api/main.py` crea FastAPI y gestiona el motor y la fábrica de sesiones durante el ciclo de vida de la aplicación.
 - `src/gestion_empresarial_api/api/router.py` agrupa las rutas bajo `/api`.
-- `api/routes/` publica las rutas HTTP y `api/dependencies.py` abre y cierra la sesión de cada petición al catálogo.
+- `api/routes/` publica las rutas HTTP. `api/dependencies.py` verifica la identidad y gestiona la sesión de cada petición al catálogo.
 - `models/`, `schemas/` y `repositories/` contienen el modelo de Cargo, los contratos de entrada y salida, y las operaciones de persistencia.
-- `services/` coordina las operaciones del catálogo y sus transacciones.
+- `services/` coordina el catálogo y consulta a Supabase Auth mediante un cliente HTTP compartido.
 - `src/gestion_empresarial_api/database.py` configura el motor de SQLAlchemy y ejecuta la comprobación de PostgreSQL.
 - `tests/` verifica el comportamiento HTTP de la API.
 

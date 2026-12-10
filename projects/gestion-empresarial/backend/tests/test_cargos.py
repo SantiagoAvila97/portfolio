@@ -13,7 +13,7 @@ from gestion_empresarial_api.models.cargo import Cargo
 
 
 @pytest.fixture
-def catalog_client(monkeypatch):
+def catalog_client(monkeypatch, make_authenticated_app):
     session = Session()
     monkeypatch.setattr(session, "scalars", Mock())
     monkeypatch.setattr(session, "close", Mock(wraps=session.close))
@@ -25,7 +25,7 @@ def catalog_client(monkeypatch):
     monkeypatch.setattr(main, "create_database_engine", create_engine)
     monkeypatch.setattr(main, "sessionmaker", Mock(return_value=factory))
 
-    with TestClient(main.create_app()) as client:
+    with TestClient(make_authenticated_app()) as client:
         create_engine.assert_called_once_with("url-de-prueba")
         engine.connect.assert_not_called()
         yield client, session
@@ -95,11 +95,13 @@ def test_cargos_unavailable_does_not_leak_database_error(catalog_client):
 
 
 @pytest.mark.parametrize("database_url", ["", "url-inválida"])
-def test_cargos_unavailable_without_valid_configuration(monkeypatch, database_url):
+def test_cargos_unavailable_without_valid_configuration(
+    monkeypatch, database_url, make_authenticated_app
+):
     monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "false")
     monkeypatch.setattr(main, "load_database_url", lambda: database_url)
 
-    with TestClient(main.create_app()) as client:
+    with TestClient(make_authenticated_app()) as client:
         assert client.get("/api/health").status_code == 200
         assert client.get("/api/cargos").status_code == 503
 

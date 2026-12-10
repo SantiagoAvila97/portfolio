@@ -6,19 +6,29 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Response, status
 from sqlalchemy.exc import DBAPIError, TimeoutError
 from sqlalchemy.orm import Session
 
-from gestion_empresarial_api.api.dependencies import DATABASE_UNAVAILABLE, get_session
+from gestion_empresarial_api.api.dependencies import (
+    AUTH_REQUIRED_RESPONSE,
+    AUTH_UNAVAILABLE,
+    DATABASE_UNAVAILABLE,
+    get_current_user,
+    get_session,
+)
 from gestion_empresarial_api.models.cargo import Cargo
 from gestion_empresarial_api.repositories.cargos import list_cargos
 from gestion_empresarial_api.schemas.cargo import CargoCreate, CargoResponse, CargoUpdate
 from gestion_empresarial_api.services import cargos as service
 
-router = APIRouter(tags=["Cargos"])
-write_router = APIRouter(tags=["Cargos"])
+router = APIRouter(
+    tags=["Cargos"], dependencies=[Depends(get_current_user)], responses={401: AUTH_REQUIRED_RESPONSE}
+)
+write_router = APIRouter(
+    tags=["Cargos"], dependencies=[Depends(get_current_user)], responses={401: AUTH_REQUIRED_RESPONSE}
+)
 CargoId = Annotated[int, Path(gt=0, le=2**63 - 1)]
 DatabaseSession = Annotated[Session, Depends(get_session)]
 
 UNAVAILABLE_RESPONSE = {
-    "description": "La consulta a PostgreSQL no está disponible.",
+    "description": "El servicio de autenticación o la consulta a PostgreSQL no está disponible.",
     "content": {
         "application/json": {
             "schema": {
@@ -26,7 +36,10 @@ UNAVAILABLE_RESPONSE = {
                 "required": ["detail"],
                 "properties": {"detail": {"type": "string"}},
             },
-            "example": {"detail": DATABASE_UNAVAILABLE},
+            "examples": {
+                "auth": {"value": {"detail": AUTH_UNAVAILABLE}},
+                "database": {"value": {"detail": DATABASE_UNAVAILABLE}},
+            },
         }
     },
 }

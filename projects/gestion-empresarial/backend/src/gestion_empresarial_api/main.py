@@ -1,7 +1,8 @@
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
+import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
@@ -11,6 +12,7 @@ from sqlalchemy.orm import sessionmaker
 from gestion_empresarial_api.api.router import api_router
 from gestion_empresarial_api.api.routes.cargos import write_router
 from gestion_empresarial_api.database import create_database_engine, load_database_url
+from gestion_empresarial_api.services.supabase_auth import SupabaseAuth, supabase_user_endpoint
 from gestion_empresarial_api.settings import read_setting
 
 logger = logging.getLogger(__name__)
@@ -19,22 +21,31 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.session_factory = None
-    engine = None
-    database_url = load_database_url()
-    if database_url:
-        try:
-            engine = create_database_engine(database_url)
-        except (SQLAlchemyError, ValueError):
-            logger.warning("No se pudo configurar el motor de PostgreSQL.")
-        else:
-            application.state.session_factory = sessionmaker(bind=engine)
+    application.state.auth_provider = None
+    async with AsyncExitStack() as resources:
+        database_url = load_database_url()
+        if database_url:
+            try:
+                engine = create_database_engine(database_url)
+            except (SQLAlchemyError, ValueError):
+                logger.warning("No se pudo configurar el motor de PostgreSQL.")
+            else:
+                resources.callback(engine.dispose)
+                application.state.session_factory = sessionmaker(bind=engine)
 
-    try:
-        yield
-    finally:
-        application.state.session_factory = None
-        if engine is not None:
-            engine.dispose()
+        publishable_key = read_setting("SUPABASE_PUBLISHABLE_KEY")
+        user_endpoint = supabase_user_endpoint(read_setting("SUPABASE_URL"), publishable_key)
+        if user_endpoint is not None:
+            client = await resources.enter_async_context(
+                httpx.AsyncClient(timeout=5.0, follow_redirects=False, trust_env=False)
+            )
+            application.state.auth_provider = SupabaseAuth(client, user_endpoint, publishable_key)
+
+        try:
+            yield
+        finally:
+            application.state.auth_provider = None
+            application.state.session_factory = None
 
 
 async def require_local_client(
@@ -52,6 +63,7 @@ def create_app() -> FastAPI:
         description="Backend de gestión empresarial.",
         version="0.1.0",
         lifespan=lifespan,
+        swagger_ui_parameters={"persistAuthorization": False},
     )
     application.include_router(api_router)
     if read_setting("CARGOS_DEV_WRITES_ENABLED").lower() == "true":

@@ -39,7 +39,7 @@ def cargo_session(monkeypatch):
 
 
 @pytest.fixture
-def write_client(monkeypatch, tmp_path, cargo_session):
+def write_client(monkeypatch, tmp_path, cargo_session, make_authenticated_app):
     session, transactions = cargo_session
     engine = Mock()
     create_engine = Mock(return_value=engine)
@@ -49,7 +49,7 @@ def write_client(monkeypatch, tmp_path, cargo_session):
     monkeypatch.setattr(main, "create_database_engine", create_engine)
     monkeypatch.setattr(main, "sessionmaker", Mock(return_value=Mock(return_value=session)))
 
-    with TestClient(main.create_app(), **LOCAL_CLIENT) as client:
+    with TestClient(make_authenticated_app(), **LOCAL_CLIENT) as client:
         create_engine.assert_called_once_with(DEVELOPMENT_DATABASE_URL)
         yield client, session, transactions
 
@@ -58,10 +58,10 @@ def write_client(monkeypatch, tmp_path, cargo_session):
 
 
 @pytest.fixture
-def read_client(monkeypatch, cargo_session):
+def read_client(monkeypatch, cargo_session, make_authenticated_app):
     session, transactions = cargo_session
     monkeypatch.setenv("CARGOS_DEV_WRITES_ENABLED", "false")
-    application = main.create_app()
+    application = make_authenticated_app()
     application.dependency_overrides[get_session] = lambda: session
     return TestClient(application), session, transactions
 
