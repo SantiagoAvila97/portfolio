@@ -1,5 +1,7 @@
 # Progreso académico
 
+**Fase 01 — Backend esencial completada.** La siguiente fase es **Frontend Architecture**.
+
 | Clase | Evaluación | Estado |
 | --- | --- | --- |
 | 01 · Arquitectura Backend | 4/5 | Aprobada. Responsabilidades de controller, service, repository, middleware y persistencia. |
@@ -12,8 +14,8 @@
 | 05 · Evaluación final CRUD | 4/5 | Clase 05 finalizada. |
 | 06 · Autenticación | 4/4 | Verificaciones funcionales confirmadas por el usuario. |
 | 06 · Autorización RBAC | 10/10 | Verificaciones funcionales y automatizadas confirmadas por el usuario. |
-| 06 · CORS | Sin nota funcional registrada | Implementación y pruebas automatizadas verificadas. Integración en navegador pendiente. |
-| 06 · Evaluación final | Pendiente | Clase 06 en curso. |
+| 06 · Validación práctica de CORS | 5/5 | Práctica y pruebas específicas confirmadas por el usuario. |
+| 06 · Evaluación final de Seguridad esencial | 8/8 (100%) | Clase 06 finalizada. La evaluación confirmó la comprensión de Model frente a Schema. |
 
 ## Prácticas realizadas
 
@@ -24,10 +26,9 @@
 - **Clase 05 · CRUD.** El usuario confirmó las seis verificaciones de la práctica y la ejecución exitosa de las pruebas automatizadas.
 - **Clase 06 · Autenticación.** Confirmadas la identidad verificada, la consulta autenticada, el bloqueo sin token y el acceso público a salud.
 - **Clase 06 · RBAC.** Confirmadas las diez verificaciones. Se identificó y corrigió una asignación invertida de roles entre los usuarios de prueba.
-- **Clase 06 · CORS.** La suite del backend registró 99 pruebas exitosas tras integrar CORS. Se probaron orígenes, preflight, errores y exposición de `Location` con dependencias simuladas.
+- **Clase 06 · CORS.** El usuario confirmó las cinco verificaciones de la práctica, el éxito de las pruebas específicas de CORS y el de la suite general del backend. La suite registró 99 pruebas exitosas tras integrar CORS. Se probaron orígenes, preflight, errores y exposición de `Location` con dependencias simuladas.
 
 ## Refuerzos y pendientes
 
 - **Clase 04.** Explicar el recorrido desde `pyproject.toml` hasta la importación del paquete y el recorrido de una petición por FastAPI. Repasar `TestClient` y la diferencia entre monorepo y polyrepo.
-- **Durante la integración frontend.** Reforzar la diferencia entre Model de persistencia y Schema de la API.
-- **Clase 06.** Verificar la integración CORS en un navegador cuando exista el cliente Angular y completar la evaluación final.
+- **Frontend Architecture.** Queda pendiente integrar el cliente Angular con la API y verificar CORS en el navegador durante esa integración.

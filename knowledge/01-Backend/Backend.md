@@ -2,6 +2,8 @@
 
 Mapa de contenido de la fase. Organiza las clases y prácticas del backend de Gestión Empresarial según el recorrido que va del diseño de una API a la verificación de su persistencia.
 
+**Estado.** Fase 01 — Backend esencial completada. La siguiente fase es Frontend Architecture.
+
 ## Diseñar la API
 
 - [[Arquitectura Backend]] · Responsabilidades de controller, service, repository y middleware, y cuándo separar esas capas.

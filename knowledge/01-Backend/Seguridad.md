@@ -1,5 +1,6 @@
 # Seguridad
 
+**Estado.** Clase 06 — Seguridad esencial finalizada. El usuario confirmó un resultado de 8/8 (100%) en la evaluación final.
 El catálogo usa dos decisiones separadas. La [[Autenticación]] resuelve quién envía la petición. La [[Autorización y RBAC|autorización]] decide si ese UUID puede ejecutar la operación.
 
 | Límite | Decisión en Gestión Empresarial |

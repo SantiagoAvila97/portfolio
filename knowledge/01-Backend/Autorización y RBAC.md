@@ -2,6 +2,8 @@
 
 RBAC asigna permisos a roles y roles a usuarios. FastAPI obtiene el UUID verificado por Supabase Auth. Luego consulta los roles de ese UUID en PostgreSQL y decide el acceso de la ruta.
 
+**Estado.** 10/10 verificaciones funcionales y automatizadas confirmadas por el usuario.
+
 ## Flujo de autorización
 
 ```mermaid

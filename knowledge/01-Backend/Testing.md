@@ -34,6 +34,7 @@ La suite de CRUD también cubre alta con `Location`, edición parcial, desactiva
 
 ## Pruebas de seguridad
 
+**Estado.** El usuario confirmó que las pruebas específicas de CORS y la suite general del backend finalizaron con éxito.
 La suite simula Supabase Auth y PostgreSQL para comprobar identidad, matriz RBAC, separación de sesiones y preflight. Verifica también que un origen autorizado pueda leer `401` y `403` y que `Location` se exponga en el alta. Estas pruebas de contrato no sustituyen la futura validación en un navegador con Angular.
 
 [Pruebas de Auth y RBAC](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/tests/test_auth.py) · [Pruebas de CORS](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/tests/test_cors.py)

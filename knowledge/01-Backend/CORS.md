@@ -28,6 +28,6 @@ El backend admite `GET`, `POST` y `PATCH`, acepta `Authorization` y `Content-Typ
 
 Un preflight válido no abre una sesión ni verifica JWT o roles. La petición real conserva esos controles. Una solicitud de prueba con curl puede recibir HTTP incluso cuando un navegador impediría a JavaScript leer la respuesta.
 
-**Estado.** Implementado y cubierto por pruebas automatizadas, incluidos preflight, errores `401/403` y `Location`. La integración en un navegador con el futuro frontend Angular sigue pendiente.
+**Estado.** El usuario confirmó la validación práctica (5/5) y el éxito de las pruebas específicas de CORS, que cubren preflight, errores `401/403` y `Location`. La integración real con Angular queda pendiente para Frontend Architecture.
 
 [Middleware](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/src/gestion_empresarial_api/main.py) · [Configuración local](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/.env.example) · [Pruebas CORS](https://github.com/SantiagoAvila97/portfolio/blob/e8920501d8c84a8f29b127c6f8e048a29e1b8f50/projects/gestion-empresarial/backend/tests/test_cors.py)

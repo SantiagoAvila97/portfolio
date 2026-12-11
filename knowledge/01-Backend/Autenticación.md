@@ -2,6 +2,8 @@
 
 Supabase Auth es el proveedor de identidad. El usuario inicia sesión allí y el cliente presenta el access token a FastAPI. El backend verifica la identidad con el servicio del proyecto en cada petición protegida.
 
+**Estado.** 4/4 verificaciones funcionales confirmadas por el usuario.
+
 ## De inicio de sesión a identidad verificada
 
 ```mermaid

@@ -30,6 +30,8 @@ flowchart LR
 
 Una equivalencia en .NET es **entidad de EF Core y DTO de respuesta de ASP.NET Core**. Ambos pueden tener campos con los mismos nombres. El DTO puede evolucionar por separado del mapeo relacional. Aquí, “schema de respuesta” y “esquema PostgreSQL” son conceptos distintos.
 
+**Estado de aprendizaje.** La evaluación final de Seguridad esencial confirmó la comprensión de la diferencia entre el Model de persistencia y el Schema de la API.
+
 ## Actualización parcial
 
 El service aplica `data.model_dump(exclude_unset=True)` a `CargoUpdate`. Si el cliente omite `descripcion`, se conserva el valor existente. Si envía `{"descripcion": null}`, se limpia. `{"activo": false}` también se conserva en el diccionario porque el cliente lo envió explícitamente.
